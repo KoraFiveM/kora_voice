@@ -2,8 +2,8 @@
 -- decides. A client that can add itself to a radio channel can listen to any
 -- channel on the server, because the published roster is the only thing between
 -- a player and a channel's audio.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 dofile('shared/channels.lua')

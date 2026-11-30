@@ -9,8 +9,8 @@
 --     so re-reading the bag inside it yields the PREVIOUS value for the key
 --     that just changed. The mock fires handlers without committing anything,
 --     which is exactly that shape: a handler that re-read would see nil.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 dofile('shared/channels.lua')

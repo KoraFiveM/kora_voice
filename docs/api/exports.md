@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## Server
 
-All server-side membership mutation goes through exactly two functions: `Voice.api.assign`/`assignCall` (trusted) and `Voice.api.request` (untrusted, policy-checked). Every export and callback listed here calls one or the other; `test/smoke/authority.lua` specifically fails if a client-reachable path is ever wired to the trusted one.
+All server-side membership mutation goes through exactly two functions: `Voice.api.assign`/`assignCall` (trusted) and `Voice.api.request` (untrusted, policy-checked). Every export and callback listed here calls one or the other; `.workspace/test/smoke/authority.lua` specifically fails if a client-reachable path is ever wired to the trusted one.
 
 Namespace: `exports.kora_voice` · Source: `server/api.lua, server/net.lua, server/compat.lua`
 

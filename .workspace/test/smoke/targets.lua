@@ -1,8 +1,8 @@
 -- Voice target management. The target is CLEARED and REBUILT, and what goes
 -- into it is the proximity grid plus exactly what the server published --
 -- never anything the client decided for itself.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 dofile('client/state.lua')

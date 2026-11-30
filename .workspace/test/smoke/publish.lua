@@ -2,8 +2,8 @@
 -- client -- and the two ways it leaves the server carry different things on
 -- purpose. The state bag says "what channel is this player on" to anybody; the
 -- roster push says "whose audio may I receive" and goes only to members.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/channels.lua')
 dofile('server/store.lua')

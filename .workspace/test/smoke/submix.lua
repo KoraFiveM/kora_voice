@@ -5,14 +5,14 @@
 -- only ever its own. It also exists as the guard on the backtick rule: a CFX
 -- backtick hash literal is not valid Lua 5.4, so if one ever appears in that
 -- file this suite dies during the dofile and prints a header with no summary --
--- which test/run.sh's header-vs-summary count reports.
+-- which .workspace/test/run.sh's header-vs-summary count reports.
 --
 -- ORDER MATTERS IN THIS FILE. The last two tests each install a FRESH mock
 -- recorder to get unambiguous call counts, which replaces the natives the
 -- earlier tests' `net` was recording into. Anything reading `net` has to come
 -- before them.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 dofile('client/state.lua')
@@ -61,7 +61,7 @@ end)
 h.test('each submix seeds the default radio curve and is routed to an output', function()
     -- A clean recorder, so the counts below are unambiguous: the tests above
     -- have already consumed the load-time log.
-    local fresh = dofile('test/mocks.lua').install()
+    local fresh = dofile('.workspace/test/mocks.lua').install()
     dofile('config.lua')
     dofile('shared/modes.lua')
     dofile('client/state.lua')
@@ -78,7 +78,7 @@ h.test('each submix seeds the default radio curve and is routed to an output', f
 end)
 
 h.test('a full submix pool degrades to unprocessed audio, not to silence', function()
-    local fresh = dofile('test/mocks.lua').install()
+    local fresh = dofile('.workspace/test/mocks.lua').install()
     -- CreateAudioSubmix returns -1 when the pool is full.
     _G.CreateAudioSubmix = function() return -1 end
 

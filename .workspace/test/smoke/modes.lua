@@ -2,8 +2,8 @@
 -- index outside the configured set, no matter what it is fed or how many times.
 -- A range nobody configured is a player being heard at a distance the server
 -- never agreed to.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 

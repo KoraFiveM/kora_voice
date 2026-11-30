@@ -1,8 +1,8 @@
 -- Channel normalisation. Every phone resource, radio item and admin command
 -- spells "off" differently, and each spelling reaching a different code path is
 -- how a player ends up on a channel they cannot leave.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); mocks.install()
 dofile('config.lua')
 dofile('shared/channels.lua')
 

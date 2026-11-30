@@ -1,8 +1,8 @@
 -- pma-voice compatibility, server half: the export identity and the legacy
 -- events, and the fact that each maps onto the real authority layer rather than
 -- a parallel implementation.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 Kora.compat = dofile('../kora_lib/compat/provider.lua')()
 dofile('config.lua')
 dofile('shared/channels.lua')
