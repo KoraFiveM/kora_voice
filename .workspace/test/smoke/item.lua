@@ -1,8 +1,8 @@
 -- The radio item's server half: it registers a use handler for the configured
 -- item, registers again when kora_inventory restarts, survives kora_core being
 -- absent, and its handler only asks the client to open the dialog.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); mocks.install()
 dofile('config.lua')
 
 local registrations = {}

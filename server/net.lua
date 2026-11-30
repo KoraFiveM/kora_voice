@@ -5,7 +5,7 @@
 -- reachable from here, and it is the only one that consults the policy layer;
 -- the trusted `assign` path is not referenced in this file at all. If a future
 -- change makes it reachable from here, that is the bug -- and
--- test/smoke/authority.lua fails on it.
+-- .workspace/test/smoke/authority.lua fails on it.
 --
 -- Every registration carries a rate limit. A join request is cheap, but it is
 -- also the one message a client sends unprompted, and an unlimited one lets a

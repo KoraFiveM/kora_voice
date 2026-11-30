@@ -34,7 +34,7 @@ Every rule below follows from that one sentence.
    policy — it is the only api function `server/net.lua` and
    `server/compat.lua` may call. A `trusted` *flag* would default, and a
    defaulted flag on the wrong call site is a client on the tac channel. A
-   missing function name is a hard error. `test/smoke/authority.lua` installs a
+   missing function name is a hard error. `.workspace/test/smoke/authority.lua` installs a
    tripwire over `assign` and fails if `request` ever reaches it.
 
 3. **A net event's target is `source`, never a payload field.** pma-voice's
@@ -49,7 +49,7 @@ Every rule below follows from that one sentence.
 5. **Every client-facing route shares the API limiter.** Both kora_lib callbacks
    and pma-voice compatibility events must enter through
    `Voice.api.requestClient`/the matching client-removal helper. Callbacks keep
-   their kora_lib `rateLimit` as defence in depth. `test/smoke/authority.lua`
+   their kora_lib `rateLimit` as defence in depth. `.workspace/test/smoke/authority.lua`
    exercises both transports.
 
 6. **There is no client-reachable way to JOIN a call.** Leaving is fine (it
@@ -98,7 +98,7 @@ not replicate the way a value change does — clients keep reading the last chan
 forever. `server/publish.lua` spells this as an `if`, not as
 `value == nil and false or value`: that idiom evaluates to `false or nil` and
 hands back the nil it was meant to replace. It reads correct and is silently
-wrong. `test/smoke/publish.lua` fails on either mistake.
+wrong. `.workspace/test/smoke/publish.lua` fails on either mistake.
 
 **Arm client bag handlers after `NetworkIsSessionStarted()`, and spin until the
 server id is > 0.** At chunk load `GetPlayerServerId(PlayerId())` is `-1`, and
@@ -108,7 +108,7 @@ do the catch-up resync, *after* the handlers exist.
 
 **Act on a bag handler's `value` argument.** The handler runs before the value is
 committed to the local store, so re-reading the bag inside it yields the previous
-value for the key that just changed. `test/mocks.lua`'s `fireBagChange`
+value for the key that just changed. `.workspace/test/mocks.lua`'s `fireBagChange`
 deliberately never commits, so a re-read fails offline.
 
 **No backtick hash literals, anywhere.** A CFX `` `default` `` is not valid Lua
@@ -119,7 +119,7 @@ compare `run.sh`'s header count against its summary count.
 **Never per-frame.** The voice-target rebuild walks every in-scope player and
 fires a synchronous shape test per nearby one. It belongs on
 `Config.mumble.refreshInterval` via `Kora.timers.setInterval`, with an immediate
-rebuild on membership change. `test/smoke/targets.lua` asserts exactly one timer
+rebuild on membership change. `.workspace/test/smoke/targets.lua` asserts exactly one timer
 at the configured interval.
 
 **Clear and rebuild the voice target; never edit it.** There is no

@@ -1,7 +1,7 @@
 -- Client proximity: a mode index becoming an actual audible range through the
 -- voice-distance natives.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 dofile('client/state.lua')

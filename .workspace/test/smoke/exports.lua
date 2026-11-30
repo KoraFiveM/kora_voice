@@ -4,8 +4,8 @@
 -- The property under test throughout is that NOTHING here asserts membership.
 -- Every client entry point is either a local audio property or a request whose
 -- answer arrives as a published value.
-local h = dofile('test/harness.lua')
-local mocks = dofile('test/mocks.lua'); local net = mocks.install()
+local h = dofile('.workspace/test/harness.lua')
+local mocks = dofile('.workspace/test/mocks.lua'); local net = mocks.install()
 dofile('config.lua')
 dofile('shared/modes.lua')
 dofile('shared/channels.lua')
