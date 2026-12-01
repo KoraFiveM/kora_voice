@@ -72,7 +72,7 @@ client_scripts {
 }
 
 -- kora_qa: Gherkin test scenarios
-qa_feature 'tests/*.feature'
+qa_feature '.workspace/qa/*.feature'
 ```
 
 - `provide 'pma-voice'` only satisfies a resource's `dependency 'pma-voice'` manifest line. It does NOT by itself make `exports['pma-voice']:...` resolve here (that is the separate `__cfx_export_pma-voice_<name>` registration in `{server,client}/compat.lua`), and neither mechanism satisfies a `shared_script '@pma-voice/...'` include, which needs a real `pma-voice` resource folder. See `resources/[compat]/README.md`.

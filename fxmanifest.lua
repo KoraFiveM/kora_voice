@@ -78,6 +78,6 @@ client_scripts {
 -- two of them on screen.
 
 -- kora_qa: Gherkin test scenarios (converted legacy tests), see [kora]/kora_qa/README.md
-qa_feature 'tests/*.feature'
+qa_feature '.workspace/qa/*.feature'
 
 server_script 'kora_versioncheck.lua'

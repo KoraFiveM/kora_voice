@@ -1,16 +1,18 @@
 # kora_voice agent guide
 
 Proximity voice, server-authoritative radio channels, phone calls, submixes and
-wall muffling. See the Documentation section below and `docs/index.md` for the reference. This file is about
+wall muffling. See the Documentation section below and `.workspace/docs/index.md` for the reference. This file is about
 how to change it without breaking it.
 
 ## Documentation
 
-User-facing documentation lives in `docs/` (Markdown, published via the Kora Docusaurus site, kora_docs_next). Read `docs/index.md` first; its Documentation map links every page. Layout: `index.md` (hub), `installation.md` (install steps, manifest), `how-to-use.md` (player experience, architecture, integration examples), `commands.md` (console commands, keybinds, permissions), `api/` (`index.md` module table, `modes-channels.md`, `policy.md`, `client-targets.md`, `exports.md` for server/client exports and callbacks, `configuration.md` for every `Config` option) and topic pages `features.md`, `events.md`, `items.md`, `compatibility.md`, `troubleshooting.md`. A new export goes in `api/exports.md`, a new config option in `api/configuration.md`, a new event in `events.md`, a new command or keybind in `commands.md`.
+User-facing documentation lives in `.workspace/docs/` (Markdown, published via the Kora Docusaurus site, kora_docs_next). Read `.workspace/docs/index.md` first; its Documentation map links every page. Layout: `index.md` (hub), `installation.md` (install steps, manifest), `how-to-use.md` (player experience, architecture, integration examples), `commands.md` (console commands, keybinds, permissions), `api/` (`index.md` module table, `modes-channels.md`, `policy.md`, `client-targets.md`, `exports.md` for server/client exports and callbacks, `configuration.md` for every `Config` option) and topic pages `features.md`, `events.md`, `items.md`, `compatibility.md`, `troubleshooting.md`. A new export goes in `api/exports.md`, a new config option in `api/configuration.md`, a new event in `events.md`, a new command or keybind in `commands.md`.
 
-When you add, change, or remove a feature, config option, command, export, event, item, permission, or database table/column, update the matching page in `docs/` in the same change. Feature and behaviour changes must update the matching docs in the same change. Keep docs accurate to the code; do not document behaviour that does not exist.
+When you add, change, or remove a feature, config option, command, export, event, item, permission, or database table/column, update the matching page in `.workspace/docs/` in the same change. Feature and behaviour changes must update the matching docs in the same change. Keep docs accurate to the code; do not document behaviour that does not exist.
 
-Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
+Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `.workspace/docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
+
+QA scenarios live in `.workspace/qa/` (`qa_feature '.workspace/qa/*.feature'`).
 
 ## The authority boundary — read this before touching anything
 
