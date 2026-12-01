@@ -160,3 +160,5 @@ nobody.
 - Route `server/compat.lua` or `server/net.lua` through `Voice.api.assign`.
 - Mutate `Voice.store` from anywhere but `server/api.lua`. The store does not
   publish, so a direct write is a membership change no client ever hears about.
+
+Release notes live in `.workspace/patchnotes.md` and `.workspace/CHANGELOG.md`; the version check is `server/kora_versioncheck.lua`.
