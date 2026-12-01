@@ -8,7 +8,7 @@
 --
 -- Registered in the CLIENT realm, for the client half of pma-voice's surface
 -- only. The server half is in server/compat.lua; an export registered in the
--- wrong realm is simply not found, with no error to trace.
+-- wrong realm is not found, with no error to trace.
 
 Voice = Voice or {}
 
