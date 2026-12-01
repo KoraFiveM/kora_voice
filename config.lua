@@ -53,7 +53,7 @@ Config.radio = {
     -- kora_core; change both together.
     item = 'radio',
 
-    -- Channels a player may NOT simply join. The key is the channel id; the
+    -- Channels a player may NOT join. The key is the channel id; the
     -- value declares who may. This is the SERVER's list -- a client never sees
     -- it and never evaluates it, because a client that decides its own
     -- eligibility is a client that can listen to the police tac channel.
