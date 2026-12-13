@@ -1,6 +1,5 @@
 -- Channel identifiers: normalisation and the restriction LOOKUP (not the
 -- restriction DECISION).
---
 -- The split matters. Everything here is a pure function of the config and an
 -- untrusted value, so it is safe in either realm and safe in a test. Whether a
 -- particular PLAYER may join a restricted channel is a server-only question --
@@ -24,17 +23,23 @@ local C = Voice.channels
 ---@param bounds { minChannel: integer, maxChannel: integer }|nil defaults to Config.radio
 ---@return integer|nil
 function C.normalise(value, bounds)
-    bounds = bounds or Config.radio
+	bounds = bounds or Config.radio
 
-    if value == nil or value == false or value == '' then return nil end
+	if value == nil or value == false or value == "" then
+		return nil
+	end
 
-    local n = tonumber(value)
-    if not n or n ~= n then return nil end -- n ~= n catches NaN, which tonumber('nan') yields
+	local n = tonumber(value)
+	if not n or n ~= n then
+		return nil
+	end -- n ~= n catches NaN, which tonumber('nan') yields
 
-    n = math.floor(n)
-    if n < bounds.minChannel or n > bounds.maxChannel then return nil end
+	n = math.floor(n)
+	if n < bounds.minChannel or n > bounds.maxChannel then
+		return nil
+	end
 
-    return n
+	return n
 end
 
 ---Same, for a call channel -- a separate id space with a much larger ceiling,
@@ -42,22 +47,24 @@ end
 ---@param value any
 ---@return integer|nil
 function C.normaliseCall(value)
-    return C.normalise(value, Config.calls)
+	return C.normalise(value, Config.calls)
 end
 
 ---The restriction record for a radio channel, or nil when the channel is open.
 ---@param channel integer
 ---@return { label: string|nil, jobs: string[]|nil, jobTypes: string[]|nil, onDuty: boolean|nil }|nil
 function C.restriction(channel)
-    if type(channel) ~= 'number' then return nil end
-    return Config.radio.restricted[channel]
+	if type(channel) ~= "number" then
+		return nil
+	end
+	return Config.radio.restricted[channel]
 end
 
 ---Whether a radio channel is restricted at all.
 ---@param channel integer
 ---@return boolean
 function C.isRestricted(channel)
-    return C.restriction(channel) ~= nil
+	return C.restriction(channel) ~= nil
 end
 
 ---Whether a job/duty pair satisfies a restriction record.
@@ -71,18 +78,28 @@ end
 ---@param job { name: string|nil, type: string|nil, onduty: boolean|nil }|nil
 ---@return boolean
 function C.jobSatisfies(record, job)
-    if type(record) ~= 'table' then return true end
-    if type(job) ~= 'table' then return false end
+	if type(record) ~= "table" then
+		return true
+	end
+	if type(job) ~= "table" then
+		return false
+	end
 
-    if record.onDuty and not job.onduty then return false end
+	if record.onDuty and not job.onduty then
+		return false
+	end
 
-    for _, name in ipairs(record.jobs or {}) do
-        if name == job.name then return true end
-    end
+	for _, name in ipairs(record.jobs or {}) do
+		if name == job.name then
+			return true
+		end
+	end
 
-    for _, jobType in ipairs(record.jobTypes or {}) do
-        if jobType == job.type then return true end
-    end
+	for _, jobType in ipairs(record.jobTypes or {}) do
+		if jobType == job.type then
+			return true
+		end
+	end
 
-    return false
+	return false
 end
