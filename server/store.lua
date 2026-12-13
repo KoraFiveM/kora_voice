@@ -1,11 +1,9 @@
 -- The authoritative membership registry.
---
 -- This file is pure bookkeeping: it records who is on which radio channel and
 -- which call, and nothing else. It contains NO authority decision and NO
 -- publication -- both of those are server/api.lua's job. Keeping them apart is
 -- what makes the authority boundary auditable: there is exactly one file that
 -- decides, and it is not this one.
---
 -- Two independent memberships per player, on purpose. A radio transmission and
 -- a phone call are simultaneously live in real play (an officer on the phone to
 -- a witness while dispatch talks over the air), so a single "voice channel"
@@ -30,15 +28,15 @@ local callOf = {}
 ---@param channel integer
 ---@return table<integer, boolean>
 local function radioBucket(channel)
-    radioMembers[channel] = radioMembers[channel] or {}
-    return radioMembers[channel]
+	radioMembers[channel] = radioMembers[channel] or {}
+	return radioMembers[channel]
 end
 
 ---@param channel integer
 ---@return table<integer, boolean>
 local function callBucket(channel)
-    callMembers[channel] = callMembers[channel] or {}
-    return callMembers[channel]
+	callMembers[channel] = callMembers[channel] or {}
+	return callMembers[channel]
 end
 
 ---Records `src` on a radio channel, or removes them when `channel` is nil.
@@ -51,29 +49,35 @@ end
 ---@param channel integer|nil
 ---@return integer|nil previous, integer|nil current
 function S.setRadio(src, channel)
-    local previous = radioOf[src]
-    if previous == channel then return previous, channel end
+	local previous = radioOf[src]
+	if previous == channel then
+		return previous, channel
+	end
 
-    if previous then
-        local bucket = radioBucket(previous)
-        bucket[src] = nil
-        -- Drop an emptied channel table rather than leaving it behind. Channel
-        -- ids come from phone keypads, so the id space is 1000 wide and a
-        -- long-running server would otherwise accumulate a table per channel
-        -- anyone ever tuned to.
-        if next(bucket) == nil then radioMembers[previous] = nil end
-    end
+	if previous then
+		local bucket = radioBucket(previous)
+		bucket[src] = nil
+		-- Drop an emptied channel table rather than leaving it behind. Channel
+		-- ids come from phone keypads, so the id space is 1000 wide and a
+		-- long-running server would otherwise accumulate a table per channel
+		-- anyone ever tuned to.
+		if next(bucket) == nil then
+			radioMembers[previous] = nil
+		end
+	end
 
-    if channel then radioBucket(channel)[src] = true end
-    radioOf[src] = channel
+	if channel then
+		radioBucket(channel)[src] = true
+	end
+	radioOf[src] = channel
 
-    return previous, channel
+	return previous, channel
 end
 
 ---@param src integer
 ---@return integer|nil
 function S.getRadio(src)
-    return radioOf[src]
+	return radioOf[src]
 end
 
 ---Records `src` in a call channel, or removes them when `channel` is nil.
@@ -81,25 +85,31 @@ end
 ---@param channel integer|nil
 ---@return integer|nil previous, integer|nil current
 function S.setCall(src, channel)
-    local previous = callOf[src]
-    if previous == channel then return previous, channel end
+	local previous = callOf[src]
+	if previous == channel then
+		return previous, channel
+	end
 
-    if previous then
-        local bucket = callBucket(previous)
-        bucket[src] = nil
-        if next(bucket) == nil then callMembers[previous] = nil end
-    end
+	if previous then
+		local bucket = callBucket(previous)
+		bucket[src] = nil
+		if next(bucket) == nil then
+			callMembers[previous] = nil
+		end
+	end
 
-    if channel then callBucket(channel)[src] = true end
-    callOf[src] = channel
+	if channel then
+		callBucket(channel)[src] = true
+	end
+	callOf[src] = channel
 
-    return previous, channel
+	return previous, channel
 end
 
 ---@param src integer
 ---@return integer|nil
 function S.getCall(src)
-    return callOf[src]
+	return callOf[src]
 end
 
 ---Sorted member list for a radio channel.
@@ -110,23 +120,31 @@ end
 ---@param channel integer|nil
 ---@return integer[]
 function S.radioMembersOf(channel)
-    local out = {}
-    if not channel then return out end
+	local out = {}
+	if not channel then
+		return out
+	end
 
-    for src in pairs(radioMembers[channel] or {}) do out[#out + 1] = src end
-    table.sort(out)
-    return out
+	for src in pairs(radioMembers[channel] or {}) do
+		out[#out + 1] = src
+	end
+	table.sort(out)
+	return out
 end
 
 ---@param channel integer|nil
 ---@return integer[]
 function S.callMembersOf(channel)
-    local out = {}
-    if not channel then return out end
+	local out = {}
+	if not channel then
+		return out
+	end
 
-    for src in pairs(callMembers[channel] or {}) do out[#out + 1] = src end
-    table.sort(out)
-    return out
+	for src in pairs(callMembers[channel] or {}) do
+		out[#out + 1] = src
+	end
+	table.sort(out)
+	return out
 end
 
 ---Forgets a player entirely. Called on drop.
@@ -139,25 +157,27 @@ end
 ---@param src integer
 ---@return integer|nil radio, integer|nil call
 function S.forget(src)
-    local radio = radioOf[src]
-    local call = callOf[src]
+	local radio = radioOf[src]
+	local call = callOf[src]
 
-    S.setRadio(src, nil)
-    S.setCall(src, nil)
+	S.setRadio(src, nil)
+	S.setCall(src, nil)
 
-    return radio, call
+	return radio, call
 end
 
 ---Every radio channel with at least one member.
 ---@return integer[]
 function S.activeRadioChannels()
-    local out = {}
-    for channel in pairs(radioMembers) do out[#out + 1] = channel end
-    table.sort(out)
-    return out
+	local out = {}
+	for channel in pairs(radioMembers) do
+		out[#out + 1] = channel
+	end
+	table.sort(out)
+	return out
 end
 
 ---Wipes the registry. Test-only.
 function S._reset()
-    radioMembers, callMembers, radioOf, callOf = {}, {}, {}, {}
+	radioMembers, callMembers, radioOf, callOf = {}, {}, {}, {}
 end
