@@ -19,7 +19,7 @@
 Voice = Voice or {}
 
 if not Config.compat.pmaVoice then
-	return
+    return
 end
 
 -- Refuse to start alongside a real pma-voice folder. Two resources rebuilding
@@ -30,85 +30,85 @@ end
 -- conflict with ourselves. Provided identities are not entries in the resource
 -- list; a separately started pma-voice folder is.
 local function conflicting(name)
-	if
-		type(GetNumResources) ~= "function"
-		or type(GetResourceByFindIndex) ~= "function"
-		or type(GetResourceState) ~= "function"
-	then
-		return false
-	end
+    if
+        type(GetNumResources) ~= 'function'
+        or type(GetResourceByFindIndex) ~= 'function'
+        or type(GetResourceState) ~= 'function'
+    then
+        return false
+    end
 
-	for index = 0, GetNumResources() - 1 do
-		if GetResourceByFindIndex(index) == name then
-			local state = GetResourceState(name)
-			return state == "started" or state == "starting"
-		end
-	end
+    for index = 0, GetNumResources() - 1 do
+        if GetResourceByFindIndex(index) == name then
+            local state = GetResourceState(name)
+            return state == 'started' or state == 'starting'
+        end
+    end
 
-	return false
+    return false
 end
 
-if Config.compat.refuseOnConflict and conflicting("pma-voice") then
-	error(
-		"kora_voice: pma-voice is running; stop it before starting kora_voice (both drive the same Mumble voice target)"
-	)
+if Config.compat.refuseOnConflict and conflicting('pma-voice') then
+    error(
+        'kora_voice: pma-voice is running; stop it before starting kora_voice (both drive the same Mumble voice target)'
+    )
 end
 
-RegisterNetEvent("pma-voice:setPlayerRadio", function(channel)
-	Voice.api.requestClient(source, channel)
+RegisterNetEvent('pma-voice:setPlayerRadio', function(channel)
+    Voice.api.requestClient(source, channel)
 end)
 
-RegisterNetEvent("pma-voice:addPlayerToRadio", function(channel)
-	Voice.api.requestClient(source, channel)
+RegisterNetEvent('pma-voice:addPlayerToRadio', function(channel)
+    Voice.api.requestClient(source, channel)
 end)
 
-RegisterNetEvent("pma-voice:removePlayerFromRadio", function(channel)
-	Voice.api.removeRadioClient(source, channel)
+RegisterNetEvent('pma-voice:removePlayerFromRadio', function(channel)
+    Voice.api.removeRadioClient(source, channel)
 end)
 
 -- Joining a call is not client-requestable here; see server/net.lua. Leaving
 -- one is, because hanging up grants no audio.
-RegisterNetEvent("pma-voice:removePlayerFromCall", function(channel)
-	Voice.api.removeCallClient(source, channel)
+RegisterNetEvent('pma-voice:removePlayerFromCall', function(channel)
+    Voice.api.removeCallClient(source, channel)
 end)
 
 -- Only the SERVER half of pma-voice's surface. The client half is registered
 -- from client/compat.lua, in the client realm, where those exports live.
 local surface = {
-	addChannelCheck = Voice.policy.addChannelCheck,
-	removeChannelCheck = Voice.policy.removeChannelCheck,
-	setPlayerRadio = Voice.api.assign,
-	addPlayerToRadio = Voice.api.assign,
-	removePlayerFromRadio = Voice.api.removeFromRadio,
-	setPlayerCall = Voice.api.assignCall,
-	removePlayerFromCall = Voice.api.removeFromCall,
+    addChannelCheck = Voice.policy.addChannelCheck,
+    removeChannelCheck = Voice.policy.removeChannelCheck,
+    setPlayerRadio = Voice.api.assign,
+    addPlayerToRadio = Voice.api.assign,
+    removePlayerFromRadio = Voice.api.removeFromRadio,
+    setPlayerCall = Voice.api.assignCall,
+    removePlayerFromCall = Voice.api.removeFromCall,
 
-	getPlayersInRadioChannel = function(channel)
-		local out = {}
-		for _, src in ipairs(Voice.store.radioMembersOf(Voice.channels.normalise(channel))) do
-			out[src] = true
-		end
-		return out
-	end,
+    getPlayersInRadioChannel = function(channel)
+        local out = {}
+        for _, src in ipairs(Voice.store.radioMembersOf(Voice.channels.normalise(channel))) do
+            out[src] = true
+        end
+        return out
+    end,
 
-	getPlayersInCall = function(channel)
-		local out = {}
-		for _, src in ipairs(Voice.store.callMembersOf(Voice.channels.normaliseCall(channel))) do
-			out[src] = true
-		end
-		return out
-	end,
+    getPlayersInCall = function(channel)
+        local out = {}
+        for _, src in ipairs(Voice.store.callMembersOf(Voice.channels.normaliseCall(channel))) do
+            out[src] = true
+        end
+        return out
+    end,
 
-	getRadioChannel = function(src)
-		return Voice.store.getRadio(src) or false
-	end,
-	getCallChannel = function(src)
-		return Voice.store.getCall(src) or false
-	end,
+    getRadioChannel = function(src)
+        return Voice.store.getRadio(src) or false
+    end,
+    getCallChannel = function(src)
+        return Voice.store.getCall(src) or false
+    end,
 }
 
 for name, fn in pairs(surface) do
-	Kora.compat.provideExport("pma-voice", name, fn)
+    Kora.compat.provideExport('pma-voice', name, fn)
 end
 
 Voice.compat = Voice.compat or {}

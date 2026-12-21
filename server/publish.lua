@@ -22,15 +22,15 @@ local Pub = Voice.publish
 ---@param src integer
 ---@return integer
 local function bucketOf(src)
-	if not Config.buckets.enforce then
-		return 0
-	end
-	if type(GetPlayerRoutingBucket) ~= "function" then
-		return 0
-	end
+    if not Config.buckets.enforce then
+        return 0
+    end
+    if type(GetPlayerRoutingBucket) ~= 'function' then
+        return 0
+    end
 
-	local ok, bucket = pcall(GetPlayerRoutingBucket, src)
-	return (ok and tonumber(bucket)) or 0
+    local ok, bucket = pcall(GetPlayerRoutingBucket, src)
+    return (ok and tonumber(bucket)) or 0
 end
 
 ---Writes one of this resource's keys onto a player's state bag.
@@ -45,39 +45,39 @@ end
 ---@param key string
 ---@param value integer|nil
 local function writeBag(src, key, value)
-	local player = Player(src)
-	if not player or not player.state then
-		return
-	end
+    local player = Player(src)
+    if not player or not player.state then
+        return
+    end
 
-	-- An if, not `value == nil and false or value`, which evaluates back to nil.
-	if value == nil then
-		value = false
-	end
+    -- An if, not `value == nil and false or value`, which evaluates back to nil.
+    if value == nil then
+        value = false
+    end
 
-	player.state:set(key, value, Config.state.replicate)
+    player.state:set(key, value, Config.state.replicate)
 end
 
 ---Publishes a player's own memberships onto their state bag.
 ---@param src integer
 function Pub.membership(src)
-	writeBag(src, Config.state.radio, Voice.store.getRadio(src))
-	writeBag(src, Config.state.call, Voice.store.getCall(src))
+    writeBag(src, Config.state.radio, Voice.store.getRadio(src))
+    writeBag(src, Config.state.call, Voice.store.getCall(src))
 end
 
 ---Groups a member list by routing bucket.
 ---@param members integer[]
 ---@return table<integer, integer[]>
 local function byBucket(members)
-	local groups = {}
+    local groups = {}
 
-	for _, src in ipairs(members) do
-		local bucket = bucketOf(src)
-		groups[bucket] = groups[bucket] or {}
-		groups[bucket][#groups[bucket] + 1] = src
-	end
+    for _, src in ipairs(members) do
+        local bucket = bucketOf(src)
+        groups[bucket] = groups[bucket] or {}
+        groups[bucket][#groups[bucket] + 1] = src
+    end
 
-	return groups
+    return groups
 end
 
 ---Pushes a channel's roster to its members.
@@ -89,20 +89,20 @@ end
 ---@param kind 'radio'|'call'
 ---@param channel integer|nil no-op for nil, since an empty channel has no members left to tell
 function Pub.roster(kind, channel)
-	if not channel then
-		return
-	end
+    if not channel then
+        return
+    end
 
-	local members = kind == "call" and Voice.store.callMembersOf(channel) or Voice.store.radioMembersOf(channel)
+    local members = kind == 'call' and Voice.store.callMembersOf(channel) or Voice.store.radioMembersOf(channel)
 
-	local groups = byBucket(members)
+    local groups = byBucket(members)
 
-	for _, src in ipairs(members) do
-		Kora.events.push(src, ("kora_voice:%s:roster"):format(kind), {
-			channel = channel,
-			members = groups[bucketOf(src)] or { src },
-		})
-	end
+    for _, src in ipairs(members) do
+        Kora.events.push(src, ('kora_voice:%s:roster'):format(kind), {
+            channel = channel,
+            members = groups[bucketOf(src)] or { src },
+        })
+    end
 end
 
 ---Tells one player their channel membership was cleared.
@@ -114,29 +114,29 @@ end
 ---@param src integer
 ---@param kind 'radio'|'call'
 function Pub.cleared(src, kind)
-	Kora.events.push(src, ("kora_voice:%s:roster"):format(kind), {
-		channel = false,
-		members = {},
-	})
+    Kora.events.push(src, ('kora_voice:%s:roster'):format(kind), {
+        channel = false,
+        members = {},
+    })
 end
 
 ---Re-pushes everything one player needs after a resource restart or a fresh
 ---join: their own memberships plus the roster of whatever they are on.
 ---@param src integer
 function Pub.resync(src)
-	Pub.membership(src)
+    Pub.membership(src)
 
-	local radio = Voice.store.getRadio(src)
-	if radio then
-		Pub.roster("radio", radio)
-	else
-		Pub.cleared(src, "radio")
-	end
+    local radio = Voice.store.getRadio(src)
+    if radio then
+        Pub.roster('radio', radio)
+    else
+        Pub.cleared(src, 'radio')
+    end
 
-	local call = Voice.store.getCall(src)
-	if call then
-		Pub.roster("call", call)
-	else
-		Pub.cleared(src, "call")
-	end
+    local call = Voice.store.getCall(src)
+    if call then
+        Pub.roster('call', call)
+    else
+        Pub.cleared(src, 'call')
+    end
 end
