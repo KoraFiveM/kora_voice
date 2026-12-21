@@ -1,6 +1,5 @@
 -- Channel identifiers: normalisation and the restriction LOOKUP (not the
 -- restriction DECISION).
---
 -- The split matters. Everything here is a pure function of the config and an
 -- untrusted value, so it is safe in either realm and safe in a test. Whether a
 -- particular PLAYER may join a restricted channel is a server-only question --
@@ -26,13 +25,19 @@ local C = Voice.channels
 function C.normalise(value, bounds)
     bounds = bounds or Config.radio
 
-    if value == nil or value == false or value == '' then return nil end
+    if value == nil or value == false or value == '' then
+        return nil
+    end
 
     local n = tonumber(value)
-    if not n or n ~= n then return nil end -- n ~= n catches NaN, which tonumber('nan') yields
+    if not n or n ~= n then
+        return nil
+    end -- n ~= n catches NaN, which tonumber('nan') yields
 
     n = math.floor(n)
-    if n < bounds.minChannel or n > bounds.maxChannel then return nil end
+    if n < bounds.minChannel or n > bounds.maxChannel then
+        return nil
+    end
 
     return n
 end
@@ -49,7 +54,9 @@ end
 ---@param channel integer
 ---@return { label: string|nil, jobs: string[]|nil, jobTypes: string[]|nil, onDuty: boolean|nil }|nil
 function C.restriction(channel)
-    if type(channel) ~= 'number' then return nil end
+    if type(channel) ~= 'number' then
+        return nil
+    end
     return Config.radio.restricted[channel]
 end
 
@@ -71,17 +78,27 @@ end
 ---@param job { name: string|nil, type: string|nil, onduty: boolean|nil }|nil
 ---@return boolean
 function C.jobSatisfies(record, job)
-    if type(record) ~= 'table' then return true end
-    if type(job) ~= 'table' then return false end
+    if type(record) ~= 'table' then
+        return true
+    end
+    if type(job) ~= 'table' then
+        return false
+    end
 
-    if record.onDuty and not job.onduty then return false end
+    if record.onDuty and not job.onduty then
+        return false
+    end
 
     for _, name in ipairs(record.jobs or {}) do
-        if name == job.name then return true end
+        if name == job.name then
+            return true
+        end
     end
 
     for _, jobType in ipairs(record.jobTypes or {}) do
-        if jobType == job.type then return true end
+        if jobType == job.type then
+            return true
+        end
     end
 
     return false

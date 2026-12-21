@@ -1,12 +1,10 @@
 -- Proximity modes: the ordered whisper/normal/shout set and the arithmetic that
 -- walks it.
---
 -- This is shared rather than client-only because the SERVER validates a mode
 -- index too. A mode arrives from a client in exactly one place (the pma-voice
 -- `setTalkingMode` compat path, which historically took a raw integer), and a
 -- client handing over index 47 must be clamped by the same code that the cycle
 -- key uses -- not by a second, subtly different bounds check.
---
 -- Everything here is pure: no natives, no state. That is what lets the smoke
 -- tests exercise the cycle without a game.
 
@@ -30,7 +28,9 @@ end
 ---@param index integer
 ---@return { name: string, label: string, range: number }|nil
 function M.get(index)
-    if type(index) ~= 'number' then return nil end
+    if type(index) ~= 'number' then
+        return nil
+    end
     return Config.proximity.modes[index]
 end
 
@@ -44,11 +44,17 @@ end
 ---@return integer
 function M.clamp(index)
     local count = M.count()
-    if count == 0 then return 1 end
+    if count == 0 then
+        return 1
+    end
 
     local n = math.floor(tonumber(index) or 0)
-    if n < 1 then return M.defaultIndex() end
-    if n > count then return count end
+    if n < 1 then
+        return M.defaultIndex()
+    end
+    if n > count then
+        return count
+    end
     return n
 end
 
@@ -57,11 +63,17 @@ end
 ---@return integer
 function M.defaultIndex()
     local count = M.count()
-    if count == 0 then return 1 end
+    if count == 0 then
+        return 1
+    end
 
     local n = math.floor(tonumber(Config.proximity.default) or 1)
-    if n < 1 then return 1 end
-    if n > count then return count end
+    if n < 1 then
+        return 1
+    end
+    if n > count then
+        return count
+    end
     return n
 end
 
@@ -76,7 +88,9 @@ end
 ---@return integer
 function M.next(index, step)
     local count = M.count()
-    if count == 0 then return 1 end
+    if count == 0 then
+        return 1
+    end
 
     local current = M.clamp(index)
     local delta = math.floor(tonumber(step) or 1)
@@ -89,8 +103,12 @@ function M.next(index, step)
     end
 
     local target = current + delta
-    if target < 1 then return 1 end
-    if target > count then return count end
+    if target < 1 then
+        return 1
+    end
+    if target > count then
+        return count
+    end
     return target
 end
 
@@ -101,10 +119,14 @@ end
 ---@param name string
 ---@return integer|nil
 function M.indexOfName(name)
-    if type(name) ~= 'string' then return nil end
+    if type(name) ~= 'string' then
+        return nil
+    end
 
     for index, mode in ipairs(Config.proximity.modes) do
-        if mode.name == name then return index end
+        if mode.name == name then
+            return index
+        end
     end
 
     return nil

@@ -1,12 +1,10 @@
 -- Who may join which radio channel. The authority decision, server-only.
---
 -- THE RULE THIS FILE EXISTS TO ENFORCE: a client asks; the server answers. No
 -- part of this evaluation, and no part of Config.radio.restricted, is ever sent
 -- to a client. A client that can evaluate its own eligibility is a client that
 -- can listen to any channel on the server, because the only thing standing
 -- between a player and a channel's audio is the voice target the server's
 -- published roster builds.
---
 -- A channel-specific legacy check decides first when registered. Otherwise,
 -- three ways a channel opens up are evaluated in this order:
 --   1. a POLICY HOOK explicitly allows (a job resource's own rule)
@@ -44,8 +42,10 @@ local grants = {}
 ---@param fn fun(src: integer, channel: integer): boolean|nil, string|nil
 ---@return integer handle
 function P.addHook(fn)
-    assert(type(fn) == 'function' or (type(fn) == 'table' and getmetatable(fn) and getmetatable(fn).__call),
-        'kora_voice: a radio policy hook must be callable')
+    assert(
+        type(fn) == 'function' or (type(fn) == 'table' and getmetatable(fn) and getmetatable(fn).__call),
+        'kora_voice: a radio policy hook must be callable'
+    )
 
     hooks[#hooks + 1] = { resource = GetInvokingResource and GetInvokingResource() or nil, fn = fn }
     return #hooks
@@ -53,8 +53,10 @@ end
 
 -- A legacy channel check owns its frequency, before generic hooks or grants.
 function P.addChannelCheck(channel, fn)
-    assert(type(channel) == 'number' and Voice.channels.normalise(channel) == channel,
-        'kora_voice: channel must be a valid radio channel number')
+    assert(
+        type(channel) == 'number' and Voice.channels.normalise(channel) == channel,
+        'kora_voice: channel must be a valid radio channel number'
+    )
     assert(Kora.compat.isCallable(fn), 'kora_voice: channel check must be callable')
     channelChecks[channel] = { resource = GetInvokingResource(), fn = fn }
 end
@@ -67,7 +69,9 @@ end
 AddEventHandler('onResourceStop', function(resource)
     for _, check in pairs(channelChecks) do
         -- A stopped authorization provider must not silently open its frequency.
-        if check.resource == resource then check.fn = nil end
+        if check.resource == resource then
+            check.fn = nil
+        end
     end
 end)
 
@@ -75,7 +79,9 @@ end)
 ---@param handle integer
 ---@return boolean
 function P.removeHook(handle)
-    if not hooks[handle] then return false end
+    if not hooks[handle] then
+        return false
+    end
     -- Blanked rather than table.remove'd: removing would renumber every later
     -- handle, and a job resource holding handle 3 would then be able to remove
     -- somebody else's hook.
@@ -89,7 +95,9 @@ end
 ---@param channels integer[]|integer|nil nil or an empty list revokes
 ---@return integer count
 function P.grant(src, channels)
-    if type(channels) == 'number' then channels = { channels } end
+    if type(channels) == 'number' then
+        channels = { channels }
+    end
     if type(channels) ~= 'table' then
         grants[src] = nil
         return 0
@@ -112,7 +120,9 @@ end
 ---@return integer[]
 function P.grantsOf(src)
     local out = {}
-    for channel in pairs(grants[src] or {}) do out[#out + 1] = channel end
+    for channel in pairs(grants[src] or {}) do
+        out[#out + 1] = channel
+    end
     table.sort(out)
     return out
 end
@@ -133,8 +143,12 @@ end
 ---@param src integer
 ---@return { name: string|nil, type: string|nil, onduty: boolean|nil }|nil
 local function jobOf(src)
-    local ok, job = pcall(function() return exports.kora_core:getJob(src) end)
-    if not ok or type(job) ~= 'table' then return nil end
+    local ok, job = pcall(function()
+        return exports.kora_core:getJob(src)
+    end)
+    if not ok or type(job) ~= 'table' then
+        return nil
+    end
     return job
 end
 
@@ -151,7 +165,9 @@ function P.canJoin(src, channel)
     local check = channelChecks[channel]
     if check then
         local ok, allowed = pcall(check.fn, src)
-        if not ok or allowed ~= true then return false, Config.radio.refusedMessage end
+        if not ok or allowed ~= true then
+            return false, Config.radio.refusedMessage
+        end
         return true
     end
 
@@ -177,13 +193,19 @@ function P.canJoin(src, channel)
     end
 
     local granted = grants[src]
-    if granted and granted[channel] then return true end
+    if granted and granted[channel] then
+        return true
+    end
 
     local record = Voice.channels.restriction(channel)
-    if not record then return true end
+    if not record then
+        return true
+    end
 
     -- Hooks and grants keep their provider's lifetime; this approval belongs to the character.
-    if Voice.channels.jobSatisfies(record, jobOf(src)) then return true, nil, true end
+    if Voice.channels.jobSatisfies(record, jobOf(src)) then
+        return true, nil, true
+    end
 
     return false, Config.radio.refusedMessage
 end
@@ -193,7 +215,9 @@ end
 function P.hookCount()
     local count = 0
     for _, entry in ipairs(hooks) do
-        if entry then count = count + 1 end
+        if entry then
+            count = count + 1
+        end
     end
     return count
 end

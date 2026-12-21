@@ -1,15 +1,12 @@
 -- Inbound: everything the server publishes, landing in the local mirror.
---
 -- TWO TIMING RULES ARE LOAD BEARING HERE, and both of them have cost a
 -- debugging session on this server before:
---
 --  1. THE HANDLERS ARE ARMED AFTER THE SESSION IS LIVE. At client chunk load
 --     GetPlayerServerId(PlayerId()) is -1, so a bag subscription registered
 --     then binds to `player:-1` permanently and no replicated change ever
 --     arrives. AddStateBagChangeHandler resolves the bag NAME once, at
 --     registration -- it does not re-resolve later. The wait below is not
 --     defensive; without it the radio silently never works.
---
 --  2. THE HANDLER USES ITS `value` ARGUMENT, NEVER A RE-READ. A state bag
 --     change handler fires BEFORE the new value is committed to the local
 --     store, so LocalPlayer.state[key] inside the handler still returns the
@@ -24,7 +21,9 @@ local Sync = Voice.sync
 ---Rebuilds the voice target now, if membership changed, instead of waiting for
 ---the next bounded tick.
 local function refreshNow()
-    if not Config.mumble.refreshOnChange then return end
+    if not Config.mumble.refreshOnChange then
+        return
+    end
 
     -- In its own thread: the caller is a state-bag handler or an event handler,
     -- and the rebuild fires synchronous shape tests. Doing that inline inside a
@@ -39,7 +38,9 @@ end
 local function applyRadio(value)
     local channel = tonumber(value) or false
 
-    if not Voice.state.setRadio(channel) then return end
+    if not Voice.state.setRadio(channel) then
+        return
+    end
 
     -- Both event names on purpose: the kora_voice one for new code, the pma-voice
     -- one because a phone or radio UI written against pma-voice listens for it
@@ -54,7 +55,9 @@ end
 local function applyCall(value)
     local channel = tonumber(value) or false
 
-    if not Voice.state.setCall(channel) then return end
+    if not Voice.state.setCall(channel) then
+        return
+    end
 
     TriggerEvent('kora_voice:client:callChanged', channel)
     TriggerEvent('pma-voice:setCallChannel', channel or 0)
@@ -73,12 +76,16 @@ Sync.applyCall = applyCall
 ---@param kind 'radio'|'call'
 ---@param payload { channel: integer|false, members: integer[] }
 function Sync.applyRoster(kind, payload)
-    if type(payload) ~= 'table' then return end
+    if type(payload) ~= 'table' then
+        return
+    end
 
     local members = {}
     for _, serverId in ipairs(payload.members or {}) do
         local id = tonumber(serverId)
-        if id and id > 0 then members[#members + 1] = id end
+        if id and id > 0 then
+            members[#members + 1] = id
+        end
     end
 
     if kind == 'call' then
@@ -91,7 +98,9 @@ function Sync.applyRoster(kind, payload)
 end
 
 CreateThread(function()
-    while not NetworkIsSessionStarted() do Wait(0) end
+    while not NetworkIsSessionStarted() do
+        Wait(0)
+    end
 
     -- The session flag can flip a tick before the server id is readable, and
     -- Kora.cache only re-reads its natives on kora_lib's shared tick -- so spinning
@@ -117,12 +126,16 @@ CreateThread(function()
         -- on a resource restart the push can arrive before the bag replicates,
         -- and members without a channel would be dropped by
         -- Voice.state.setRadio's own clear.
-        if payload and payload.channel ~= nil then applyRadio(payload.channel) end
+        if payload and payload.channel ~= nil then
+            applyRadio(payload.channel)
+        end
         Sync.applyRoster('radio', payload)
     end)
 
     Kora.events.onPush('kora_voice:call:roster', function(payload)
-        if payload and payload.channel ~= nil then applyCall(payload.channel) end
+        if payload and payload.channel ~= nil then
+            applyCall(payload.channel)
+        end
         Sync.applyRoster('call', payload)
     end)
 

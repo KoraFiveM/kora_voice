@@ -1,18 +1,14 @@
 -- The authority layer: the only file that changes membership.
---
 -- There are deliberately TWO entry points, and which one a call site uses is
 -- the whole security model:
---
 --   Voice.api.assign(src, channel)   -- TRUSTED. No policy check. Reachable
 --                                       only from another server resource's
 --                                       export call: a job resource putting an
 --                                       officer on the tac channel, a phone
 --                                       resource opening a call.
---
 --   Voice.api.request(src, channel)  -- UNTRUSTED. Policy enforced. The ONLY
 --                                       path a client can reach, through the
 --                                       rate-limited callback in server/net.lua.
---
 -- Naming them differently rather than passing a `trusted` flag is intentional:
 -- a flag defaults, and a defaulted flag on the wrong call site is a client that
 -- can join the police channel. A missing function name is a hard error.
@@ -26,7 +22,9 @@ local characterRadio = {}
 
 local function consumeClientRequest(src, kind)
     local limit = Config.rateLimit[kind]
-    if not limit then return true end
+    if not limit then
+        return true
+    end
 
     local key = ('%s:%s'):format(src, kind)
     local bucket = clientRequests[key] or {}
@@ -34,7 +32,9 @@ local function consumeClientRequest(src, kind)
     local cutoff = current - limit.window
     local retained = {}
     for i = 1, #bucket do
-        if bucket[i] > cutoff then retained[#retained + 1] = bucket[i] end
+        if bucket[i] > cutoff then
+            retained[#retained + 1] = bucket[i]
+        end
     end
     if #retained >= limit.max then
         clientRequests[key] = retained
@@ -58,7 +58,9 @@ end
 ---@return boolean changed
 local function commitRadio(src, channel, characterOwned)
     local previous, current = Voice.store.setRadio(src, channel)
-    if previous == current then return false end
+    if previous == current then
+        return false
+    end
     characterRadio[src] = characterOwned or nil
 
     Voice.publish.membership(src)
@@ -84,7 +86,9 @@ end
 ---@return boolean changed
 local function commitCall(src, channel)
     local previous, current = Voice.store.setCall(src, channel)
-    if previous == current then return false end
+    if previous == current then
+        return false
+    end
 
     Voice.publish.membership(src)
     Voice.publish.roster('call', previous)
@@ -107,7 +111,9 @@ end
 ---@param channel integer|nil
 ---@return boolean ok, string|nil error
 function A.assign(src, channel)
-    if type(src) ~= 'number' then return false, Kora.lang('error.invalid_source') end
+    if type(src) ~= 'number' then
+        return false, Kora.lang('error.invalid_source')
+    end
 
     local normalised = Voice.channels.normalise(channel)
     -- A channel that was GIVEN but did not normalise is a caller bug worth
@@ -155,7 +161,9 @@ end
 ---@param channel integer|nil
 ---@return boolean ok, string|nil reason
 function A.requestClient(src, channel)
-    if not consumeClientRequest(src, 'radio') then return false, Kora.lang('error.request_limit') end
+    if not consumeClientRequest(src, 'radio') then
+        return false, Kora.lang('error.request_limit')
+    end
     return A.request(src, channel)
 end
 
@@ -163,7 +171,9 @@ end
 ---@param channel integer|nil
 ---@return boolean removed, string|nil reason
 function A.removeRadioClient(src, channel)
-    if not consumeClientRequest(src, 'radio') then return false, Kora.lang('error.request_limit') end
+    if not consumeClientRequest(src, 'radio') then
+        return false, Kora.lang('error.request_limit')
+    end
     return A.removeFromRadio(src, channel)
 end
 
@@ -171,7 +181,9 @@ end
 ---@param channel integer|nil
 ---@return boolean removed, string|nil reason
 function A.removeCallClient(src, channel)
-    if not consumeClientRequest(src, 'call') then return false, Kora.lang('error.request_limit') end
+    if not consumeClientRequest(src, 'call') then
+        return false, Kora.lang('error.request_limit')
+    end
     return A.removeFromCall(src, channel)
 end
 
@@ -185,7 +197,9 @@ end
 ---@param channel integer|nil
 ---@return boolean ok, string|nil error
 function A.assignCall(src, channel)
-    if type(src) ~= 'number' then return false, Kora.lang('error.invalid_source') end
+    if type(src) ~= 'number' then
+        return false, Kora.lang('error.invalid_source')
+    end
 
     local normalised = Voice.channels.normaliseCall(channel)
     if channel ~= nil and channel ~= false and not normalised then
@@ -208,10 +222,14 @@ end
 ---@return boolean removed
 function A.removeFromRadio(src, channel)
     local current = Voice.store.getRadio(src)
-    if not current then return false end
+    if not current then
+        return false
+    end
 
     local normalised = Voice.channels.normalise(channel)
-    if normalised and normalised ~= current then return false end
+    if normalised and normalised ~= current then
+        return false
+    end
 
     return commitRadio(src, nil)
 end
@@ -221,10 +239,14 @@ end
 ---@return boolean removed
 function A.removeFromCall(src, channel)
     local current = Voice.store.getCall(src)
-    if not current then return false end
+    if not current then
+        return false
+    end
 
     local normalised = Voice.channels.normaliseCall(channel)
-    if normalised and normalised ~= current then return false end
+    if normalised and normalised ~= current then
+        return false
+    end
 
     return commitCall(src, nil)
 end
@@ -261,9 +283,13 @@ end)
 ---@param _citizenid string|nil
 ---@param cause 'logout'|'disconnect'|nil
 AddEventHandler('kora_core:server:playerUnloaded', function(src, _citizenid, cause)
-    if cause == 'disconnect' then return end
+    if cause == 'disconnect' then
+        return
+    end
 
-    if characterRadio[src] then commitRadio(src, nil) end
+    if characterRadio[src] then
+        commitRadio(src, nil)
+    end
     commitCall(src, nil)
 end)
 
@@ -400,8 +426,12 @@ end)
 ---@return string|nil reason
 local function refreshVoiceTargets(src)
     src = tonumber(src)
-    if not src then return false, Kora.lang('error.invalid_source') end
-    if not Config.buckets.enforce then return true end
+    if not src then
+        return false, Kora.lang('error.invalid_source')
+    end
+    if not Config.buckets.enforce then
+        return true
+    end
 
     Voice.publish.roster('radio', Voice.store.getRadio(src))
     Voice.publish.roster('call', Voice.store.getCall(src))

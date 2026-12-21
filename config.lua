@@ -6,20 +6,18 @@ Config = {}
 Config.debug = false
 
 -- --- proximity --------------------------------------------------------------
---
 -- The ordered list of talk ranges the cycle key walks. ORDER IS THE UI: the
 -- cycle key steps 1 -> 2 -> 3 -> 1, so these must read quietest-to-loudest or
 -- the key feels wrong. `name` is the stable identifier every export and the
 -- state bag publish; `label` is the only string a player ever sees.
---
 -- Ranges are metres and are passed to Mumble as the audio input/output
 -- distance. They are deliberately NOT symmetric with GTA's own voice ranges:
 -- Mumble owns the audio entirely once this resource is running.
 Config.proximity = {
     modes = {
-        { name = 'whisper', label = 'Whisper', range = 3.0 },  -- same-table conversation
-        { name = 'normal',  label = 'Normal',  range = 12.0 }, -- the default, a room or a pavement
-        { name = 'shout',   label = 'Shout',   range = 35.0 }, -- across a street
+        { name = 'whisper', label = 'Whisper', range = 3.0 }, -- same-table conversation
+        { name = 'normal', label = 'Normal', range = 12.0 }, -- the default, a room or a pavement
+        { name = 'shout', label = 'Shout', range = 35.0 }, -- across a street
     },
 
     -- Index into `modes` a player starts on, and returns to on respawn. Stored
@@ -57,21 +55,19 @@ Config.radio = {
     -- value declares who may. This is the SERVER's list -- a client never sees
     -- it and never evaluates it, because a client that decides its own
     -- eligibility is a client that can listen to the police tac channel.
-    --
     -- `jobs` matches a kora_core job NAME, `jobTypes` a kora_core job TYPE (so 'leo'
     -- covers police, sheriff and state troopers at once). `onDuty` requires the
     -- player be clocked on, which is what stops an off-duty officer sitting on
     -- the tac channel while playing a civilian.
-    --
     -- Any channel absent from this table is OPEN. That default is deliberate:
     -- a whitelist would make every unconfigured server's radio completely dead,
     -- and "the radio does nothing" is a far worse first-run experience than
     -- "channel 400 is not restricted yet".
     restricted = {
-        [1]  = { label = 'LEO Dispatch', jobTypes = { 'leo' }, onDuty = true },
-        [2]  = { label = 'LEO Tac 1',    jobTypes = { 'leo' }, onDuty = true },
+        [1] = { label = 'LEO Dispatch', jobTypes = { 'leo' }, onDuty = true },
+        [2] = { label = 'LEO Tac 1', jobTypes = { 'leo' }, onDuty = true },
         [10] = { label = 'EMS Dispatch', jobTypes = { 'ems' }, onDuty = true },
-        [20] = { label = 'Recovery',     jobTypes = { 'recovery' } }, -- towing works off duty
+        [20] = { label = 'Recovery', jobTypes = { 'recovery' } }, -- towing works off duty
     },
 
     -- Message a player gets when the server refuses a channel. Kept generic on
@@ -83,17 +79,16 @@ Config.radio = {
     -- Radio talk is push-to-talk on its own key, independent of proximity talk.
     -- Two separate keys is the whole point: a player has to be able to say
     -- something to the room without it going out over the air.
-    submix = true,      -- run received radio audio through the radio submix
-    clicks = true,      -- play a click on transmit start/stop
+    submix = true, -- run received radio audio through the radio submix
+    clicks = true, -- play a click on transmit start/stop
 
     -- Frontend sounds for the transmit click. Frontend (2D) rather than
     -- positional -- it is the player's own radio, not a world object.
-    clickOn  = { name = 'Menu_Accept',      set = 'Phone_SoundSet_Default' },
+    clickOn = { name = 'Menu_Accept', set = 'Phone_SoundSet_Default' },
     clickOff = { name = 'Highlight_Cancel', set = 'DLC_HEIST_PLANNING_BOARD_SOUNDS' },
 }
 
 -- --- calls ------------------------------------------------------------------
---
 -- A call channel is a SECOND, completely independent membership. A player can
 -- be transmitting on the radio and in a phone call at the same time, and both
 -- audio paths stay live -- which is why call membership is its own store, its
@@ -131,7 +126,6 @@ Config.mumble = {
 }
 
 -- --- submixes ---------------------------------------------------------------
---
 -- The radio-effect parameter names are GTA's own, hashed at call time. They are
 -- hashed with GetHashKey rather than CFX backtick literals ON PURPOSE: a
 -- backtick literal is not valid Lua 5.4, so a file containing one cannot be
@@ -143,13 +137,13 @@ Config.submix = {
         name = 'kora_voice_radio',
         effectSlot = 0,
         params = {
-            freq_low    = 300.0,
-            freq_hi     = 5000.0,
-            fudge       = 0.0,
+            freq_low = 300.0,
+            freq_hi = 5000.0,
+            fudge = 0.0,
             rm_mod_freq = 0.0,
-            rm_mix      = 0.16,
-            o_freq_lo   = 348.0,
-            o_freq_hi   = 4900.0,
+            rm_mix = 0.16,
+            o_freq_lo = 348.0,
+            o_freq_hi = 4900.0,
         },
     },
 
@@ -160,13 +154,13 @@ Config.submix = {
         name = 'kora_voice_megaphone',
         effectSlot = 1,
         params = {
-            freq_low    = 300.0,
-            freq_hi     = 6000.0,
-            fudge       = 0.0,
+            freq_low = 300.0,
+            freq_hi = 6000.0,
+            fudge = 0.0,
             rm_mod_freq = 0.0,
-            rm_mix      = 0.0,
-            o_freq_lo   = 120.0,
-            o_freq_hi   = 6000.0,
+            rm_mix = 0.0,
+            o_freq_lo = 120.0,
+            o_freq_hi = 6000.0,
         },
         -- Metres. A megaphone overrides the talker's proximity mode entirely
         -- while it is held; it is not a fourth entry in Config.proximity.modes
@@ -176,7 +170,6 @@ Config.submix = {
 }
 
 -- --- muffling ---------------------------------------------------------------
---
 -- Walls. A player on the other side of a door is heard at a reduced volume
 -- rather than at full strength, which is what makes an interior feel like an
 -- interior. Implemented as a Mumble per-speaker volume override, NOT as a
@@ -202,7 +195,6 @@ Config.muffling = {
 }
 
 -- --- routing buckets --------------------------------------------------------
---
 -- Two players in different routing buckets are in different worlds. Radio and
 -- call membership is a SERVER fact and knows nothing about buckets, so without
 -- this filter a player in an instanced apartment would be audible on the
@@ -216,11 +208,9 @@ Config.buckets = {
 }
 
 -- --- state bag keys ---------------------------------------------------------
---
 -- The keys this resource publishes on a player's state bag. They are config so
 -- a consumer (a HUD, a phone, a job script) can name them once rather than
 -- hard-coding a string this resource might rename.
---
 -- CLEARING CONVENTION: every one of these is cleared by writing an explicit
 -- `false`, never by writing nil. A nil write is a key DELETION, and a deletion
 -- does not replicate to clients the way a value change does -- a client would
@@ -228,7 +218,7 @@ Config.buckets = {
 -- it had left.
 Config.state = {
     radio = 'kora_voice:radio', -- integer channel, or false for "not on a radio"
-    call  = 'kora_voice:call',  -- integer channel, or false for "not in a call"
+    call = 'kora_voice:call', -- integer channel, or false for "not in a call"
 
     -- Replicate membership to every client, not just the owner. FiveM has no
     -- owner-only player bag: a replicated key is visible to everybody. That is
@@ -241,13 +231,12 @@ Config.state = {
 }
 
 -- --- keybinds ---------------------------------------------------------------
---
 -- Defaults only. Every one goes through Kora.keybind.add, so all of them appear
 -- in FiveM's own key-binding settings and every player can rebind them.
 Config.keybinds = {
-    cycleProximity = 'GRAVE',      -- step whisper -> normal -> shout (the grave/tilde key)
-    radioTalk      = 'CAPITAL',    -- push-to-talk on the radio channel (caps lock)
-    megaphone      = '',           -- unbound by default; a megaphone is a vehicle/prop feature
+    cycleProximity = 'GRAVE', -- step whisper -> normal -> shout (the grave/tilde key)
+    radioTalk = 'CAPITAL', -- push-to-talk on the radio channel (caps lock)
+    megaphone = '', -- unbound by default; a megaphone is a vehicle/prop feature
 }
 
 -- --- compatibility ----------------------------------------------------------
@@ -265,14 +254,13 @@ Config.compat = {
 }
 
 -- --- rate limits ------------------------------------------------------------
---
 -- Every client-facing callback is rate limited. A join request is cheap but it
 -- is also the one message a client can send unprompted, and an unbounded one
 -- lets a client walk every channel id on the server looking for an open one.
 Config.rateLimit = {
     radio = { max = 10, window = 10000 }, -- 10 join/leave requests per 10s
-    call  = { max = 10, window = 10000 },
-    sync  = { max = 5,  window = 10000 }, -- resource-restart resync
+    call = { max = 10, window = 10000 },
+    sync = { max = 5, window = 10000 }, -- resource-restart resync
 }
 
 -- Registers this resource-owned configuration with kora_lib without changing its public Config table.

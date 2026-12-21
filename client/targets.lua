@@ -1,19 +1,16 @@
 -- Voice target management: the one place Mumble is told who may receive this
 -- player's audio.
---
 -- A single numbered voice target (Config.mumble.targetId) is CLEARED and
 -- REBUILT, never edited incrementally. Incremental edits are how a player ends
 -- up still audible on a channel they left: there is no "remove one player from
 -- a target" native, so the only way to drop a member is to rebuild without
 -- them. Rebuilding is cheap; a stale target is a listening exploit.
---
 -- The rebuild runs on a BOUNDED TICK (Config.mumble.refreshInterval, 500ms),
 -- not per frame. It walks every in-scope player and fires a shape test per
 -- nearby one, so per-frame would be 60 passes a second of work whose result
 -- changes at conversational speed. Membership changes additionally request an
 -- immediate rebuild, because a half-second of silence after joining a channel
 -- reads as the radio being broken.
---
 -- THREE CONTRIBUTIONS, and only one of them is local:
 --   * the PROXIMITY GRID  -- derived locally from GetActivePlayers
 --   * the RADIO ROSTER    -- exactly what the server pushed, never extended
@@ -43,7 +40,9 @@ local rebuilding = false
 ---player in its own grid forever.
 ---@return integer|nil
 local function myServerId()
-    if type(GetPlayerServerId) ~= 'function' or type(PlayerId) ~= 'function' then return nil end
+    if type(GetPlayerServerId) ~= 'function' or type(PlayerId) ~= 'function' then
+        return nil
+    end
 
     local id = GetPlayerServerId(PlayerId())
     return (id and id > 0) and id or nil
@@ -61,13 +60,19 @@ end
 function T.grid()
     local ids, distances = {}, {}
 
-    if type(GetActivePlayers) ~= 'function' then return ids, distances end
+    if type(GetActivePlayers) ~= 'function' then
+        return ids, distances
+    end
 
     local me = myServerId()
-    if not me then return ids, distances end
+    if not me then
+        return ids, distances
+    end
 
     local myPed = GetPlayerPed(PlayerId())
-    if not myPed or myPed == 0 then return ids, distances end
+    if not myPed or myPed == 0 then
+        return ids, distances
+    end
 
     local origin = GetEntityCoords(myPed)
     local range = Voice.proximity.currentRange()
@@ -111,7 +116,9 @@ end
 ---@param ped integer
 ---@return boolean
 local function hasLineOfSight(myPed, ped)
-    if type(StartExpensiveSynchronousShapeTestLosProbe) ~= 'function' then return true end
+    if type(StartExpensiveSynchronousShapeTestLosProbe) ~= 'function' then
+        return true
+    end
 
     local offset = Config.muffling.heightOffset
     local a = GetEntityCoords(myPed)
@@ -120,8 +127,8 @@ local function hasLineOfSight(myPed, ped)
     -- Flag 1 is map/world geometry only. Including vehicles and peds would
     -- report a muffle every time somebody walked between two speakers, which
     -- reads as the audio cutting out at random.
-    local handle = StartExpensiveSynchronousShapeTestLosProbe(
-        a.x, a.y, a.z + offset, b.x, b.y, b.z + offset, 1, myPed, 4)
+    local handle =
+        StartExpensiveSynchronousShapeTestLosProbe(a.x, a.y, a.z + offset, b.x, b.y, b.z + offset, 1, myPed, 4)
 
     local _, hit = GetShapeTestResult(handle)
     return not (hit == 1 or hit == true)
@@ -136,7 +143,9 @@ end
 ---@param serverId integer
 ---@param volume number|nil
 local function setVolumeOverride(serverId, volume)
-    if type(MumbleSetVolumeOverrideByServerId) ~= 'function' then return end
+    if type(MumbleSetVolumeOverrideByServerId) ~= 'function' then
+        return
+    end
 
     if volume then
         MumbleSetVolumeOverrideByServerId(serverId, volume + 0.0)
@@ -156,19 +165,25 @@ function T.rebuild()
     -- Reentrancy guard. The bounded tick and an immediate change-driven rebuild
     -- can land in the same frame; two interleaved rebuilds would each clear the
     -- other's half-built target and leave a player audible to nobody.
-    if rebuilding then return 0 end
+    if rebuilding then
+        return 0
+    end
     rebuilding = true
 
     local target = Config.mumble.targetId
     local count = 0
 
-    if type(MumbleClearVoiceTarget) == 'function' then MumbleClearVoiceTarget(target) end
+    if type(MumbleClearVoiceTarget) == 'function' then
+        MumbleClearVoiceTarget(target)
+    end
 
     local added = {}
 
     ---@param serverId integer
     local function add(serverId)
-        if not serverId or added[serverId] then return end
+        if not serverId or added[serverId] then
+            return
+        end
         added[serverId] = true
         count = count + 1
 
@@ -182,7 +197,9 @@ function T.rebuild()
             MumbleAddVoiceTargetPlayerByServerId(target, serverId)
         elseif type(MumbleAddVoiceTargetPlayer) == 'function' and type(GetPlayerFromServerId) == 'function' then
             local player = GetPlayerFromServerId(serverId)
-            if player and player ~= -1 then MumbleAddVoiceTargetPlayer(target, player) end
+            if player and player ~= -1 then
+                MumbleAddVoiceTargetPlayer(target, player)
+            end
         end
     end
 
@@ -195,7 +212,9 @@ function T.rebuild()
         inGrid[serverId] = true
         -- The grid reaches as far as muffling needs; the target only as far as
         -- this player's actual talk range.
-        if (distances[serverId] or math.huge) <= range then add(serverId) end
+        if (distances[serverId] or math.huge) <= range then
+            add(serverId)
+        end
     end
 
     -- Radio: only while the talk key is held AND the server actually granted a
@@ -204,7 +223,9 @@ function T.rebuild()
     local radioActive = Voice.state.isRadioActive()
     if radioActive then
         for _, serverId in ipairs(Voice.state.data.radioMembers) do
-            if serverId ~= me then add(serverId) end
+            if serverId ~= me then
+                add(serverId)
+            end
         end
     end
 
@@ -216,11 +237,15 @@ function T.rebuild()
     -- untouched. Received call audio is unaffected (that is the volume's job).
     if Voice.state.data.call and not Voice.state.data.callMuted then
         for _, serverId in ipairs(Voice.state.data.callMembers) do
-            if serverId ~= me then add(serverId) end
+            if serverId ~= me then
+                add(serverId)
+            end
         end
     end
 
-    if type(MumbleSetVoiceTarget) == 'function' then MumbleSetVoiceTarget(target) end
+    if type(MumbleSetVoiceTarget) == 'function' then
+        MumbleSetVoiceTarget(target)
+    end
 
     -- Received-audio processing. Kept here rather than in its own tick because
     -- it needs the same grid and the same distances.
@@ -239,7 +264,9 @@ function T.rebuild()
         -- turned-down radio should be heard at the harder of the two
         -- reductions, not have one of them overwrite the other.
         local current = desired[serverId]
-        if current == nil or volume < current then desired[serverId] = volume end
+        if current == nil or volume < current then
+            desired[serverId] = volume
+        end
     end
 
     -- Submix routing by MEMBERSHIP, with an exception for earshot: a channel
@@ -257,7 +284,9 @@ function T.rebuild()
                 if Config.radio.submix and Voice.submix.applyTo(serverId, 'radio') then
                     submixed[serverId] = true
                 end
-                if Voice.state.data.radioVolume < 1.0 then want(serverId, Voice.state.data.radioVolume) end
+                if Voice.state.data.radioVolume < 1.0 then
+                    want(serverId, Voice.state.data.radioVolume)
+                end
             end
         end
     end
@@ -271,7 +300,9 @@ function T.rebuild()
                 if Config.calls.submix and Voice.submix.applyTo(serverId, 'radio') then
                     submixed[serverId] = true
                 end
-                if Voice.state.data.callVolume < 1.0 then want(serverId, Voice.state.data.callVolume) end
+                if Voice.state.data.callVolume < 1.0 then
+                    want(serverId, Voice.state.data.callVolume)
+                end
             end
         end
     end
@@ -298,8 +329,8 @@ function T.rebuild()
     if Config.muffling.enabled and myPed and myPed ~= 0 then
         for _, serverId in ipairs(grid) do
             if (distances[serverId] or math.huge) <= Config.muffling.maxDistance then
-                local ped = type(GetPlayerFromServerId) == 'function'
-                    and GetPlayerPed(GetPlayerFromServerId(serverId)) or nil
+                local ped = type(GetPlayerFromServerId) == 'function' and GetPlayerPed(GetPlayerFromServerId(serverId))
+                    or nil
 
                 if ped and ped ~= 0 and not hasLineOfSight(myPed, ped) then
                     want(serverId, Config.muffling.occludedVolume)
@@ -317,7 +348,9 @@ function T.rebuild()
     -- walked out of scope is gone from GetActivePlayers entirely, and their
     -- override would never be lifted -- they would still be quiet tomorrow.
     for serverId in pairs(overridden) do
-        if desired[serverId] == nil then setVolumeOverride(serverId, nil) end
+        if desired[serverId] == nil then
+            setVolumeOverride(serverId, nil)
+        end
     end
 
     Voice.state.clearDirty()
@@ -329,7 +362,9 @@ end
 ---Rebuilds only if something changed since the last pass.
 ---@return boolean rebuilt
 function T.refresh()
-    if not Voice.state.isDirty() then return false end
+    if not Voice.state.isDirty() then
+        return false
+    end
 
     T.rebuild()
     return true

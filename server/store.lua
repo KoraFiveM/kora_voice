@@ -1,11 +1,9 @@
 -- The authoritative membership registry.
---
 -- This file is pure bookkeeping: it records who is on which radio channel and
 -- which call, and nothing else. It contains NO authority decision and NO
 -- publication -- both of those are server/api.lua's job. Keeping them apart is
 -- what makes the authority boundary auditable: there is exactly one file that
 -- decides, and it is not this one.
---
 -- Two independent memberships per player, on purpose. A radio transmission and
 -- a phone call are simultaneously live in real play (an officer on the phone to
 -- a witness while dispatch talks over the air), so a single "voice channel"
@@ -52,7 +50,9 @@ end
 ---@return integer|nil previous, integer|nil current
 function S.setRadio(src, channel)
     local previous = radioOf[src]
-    if previous == channel then return previous, channel end
+    if previous == channel then
+        return previous, channel
+    end
 
     if previous then
         local bucket = radioBucket(previous)
@@ -61,10 +61,14 @@ function S.setRadio(src, channel)
         -- ids come from phone keypads, so the id space is 1000 wide and a
         -- long-running server would otherwise accumulate a table per channel
         -- anyone ever tuned to.
-        if next(bucket) == nil then radioMembers[previous] = nil end
+        if next(bucket) == nil then
+            radioMembers[previous] = nil
+        end
     end
 
-    if channel then radioBucket(channel)[src] = true end
+    if channel then
+        radioBucket(channel)[src] = true
+    end
     radioOf[src] = channel
 
     return previous, channel
@@ -82,15 +86,21 @@ end
 ---@return integer|nil previous, integer|nil current
 function S.setCall(src, channel)
     local previous = callOf[src]
-    if previous == channel then return previous, channel end
+    if previous == channel then
+        return previous, channel
+    end
 
     if previous then
         local bucket = callBucket(previous)
         bucket[src] = nil
-        if next(bucket) == nil then callMembers[previous] = nil end
+        if next(bucket) == nil then
+            callMembers[previous] = nil
+        end
     end
 
-    if channel then callBucket(channel)[src] = true end
+    if channel then
+        callBucket(channel)[src] = true
+    end
     callOf[src] = channel
 
     return previous, channel
@@ -111,9 +121,13 @@ end
 ---@return integer[]
 function S.radioMembersOf(channel)
     local out = {}
-    if not channel then return out end
+    if not channel then
+        return out
+    end
 
-    for src in pairs(radioMembers[channel] or {}) do out[#out + 1] = src end
+    for src in pairs(radioMembers[channel] or {}) do
+        out[#out + 1] = src
+    end
     table.sort(out)
     return out
 end
@@ -122,9 +136,13 @@ end
 ---@return integer[]
 function S.callMembersOf(channel)
     local out = {}
-    if not channel then return out end
+    if not channel then
+        return out
+    end
 
-    for src in pairs(callMembers[channel] or {}) do out[#out + 1] = src end
+    for src in pairs(callMembers[channel] or {}) do
+        out[#out + 1] = src
+    end
     table.sort(out)
     return out
 end
@@ -152,7 +170,9 @@ end
 ---@return integer[]
 function S.activeRadioChannels()
     local out = {}
-    for channel in pairs(radioMembers) do out[#out + 1] = channel end
+    for channel in pairs(radioMembers) do
+        out[#out + 1] = channel
+    end
     table.sort(out)
     return out
 end

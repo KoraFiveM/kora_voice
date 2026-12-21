@@ -1,12 +1,10 @@
 -- The client-facing surface. Every one of these is a REQUEST.
---
 -- There is no event or callback anywhere in this resource through which a
 -- client asserts membership. `Voice.api.request` is the only api function
 -- reachable from here, and it is the only one that consults the policy layer;
 -- the trusted `assign` path is not referenced in this file at all. If a future
 -- change makes it reachable from here, that is the bug -- and
 -- .workspace/test/smoke/authority.lua fails on it.
---
 -- Every registration carries a rate limit. A join request is cheap, but it is
 -- also the one message a client sends unprompted, and an unlimited one lets a
 -- client walk all 1000 channel ids looking for an open frequency.
@@ -15,7 +13,9 @@ Voice = Voice or {}
 
 Kora.callback.register('kora_voice:requestRadio', function(src, channel)
     local ok, reason = Voice.api.requestClient(src, channel)
-    if ok then return true end
+    if ok then
+        return true
+    end
 
     -- Two values, and the client distinguishes them: `false` is a refusal with
     -- a reason worth showing, whereas NO values (a dropped round trip) is not a

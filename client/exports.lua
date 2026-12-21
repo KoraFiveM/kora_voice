@@ -1,5 +1,4 @@
 -- The client exports: presentation, local audio properties, and REQUESTS.
---
 -- Read the return contract of `addPlayerToRadio` carefully -- it is the one
 -- place the authority boundary is visible from the client API. It returns
 -- whether the SERVER agreed. It does not put the player on a channel; it asks,
@@ -23,7 +22,9 @@ exports('addPlayerToRadio', function(channel)
     -- A timed-out callback returns NO values, so `ok` is nil rather than false.
     -- Reporting that as a refusal would invent a decision the server never
     -- made; the caller gets nil and can tell the two apart.
-    if ok == nil then return false, nil end
+    if ok == nil then
+        return false, nil
+    end
 
     return ok, reason
 end)
@@ -145,8 +146,12 @@ end)
 -- and a client-side membership setter is the exploit this resource exists to
 -- close.
 local properties = {
-    radioVolume = function(value) Voice.state.setVolume('radio', value) end,
-    callVolume = function(value) Voice.state.setVolume('call', value) end,
+    radioVolume = function(value)
+        Voice.state.setVolume('radio', value)
+    end,
+    callVolume = function(value)
+        Voice.state.setVolume('call', value)
+    end,
 
     micClicks = function(value)
         Config.radio.clicks = value == true or value == 1
@@ -158,7 +163,9 @@ local properties = {
     end,
 
     -- pma-voice's own name for the proximity mode setter.
-    talkingMode = function(value) Voice.proximity.set(value) end,
+    talkingMode = function(value)
+        Voice.proximity.set(value)
+    end,
 
     muffling = function(value)
         Config.muffling.enabled = value == true or value == 1
@@ -176,7 +183,11 @@ exports('setVoiceProperty', function(property, value)
         -- Reported rather than silently ignored: an unknown property is a
         -- typo'd call site, and a silently dropped setVoiceProperty presents as
         -- "the volume slider does nothing".
-        Kora.logging.warn('exports.unknown_voice_property', 'setVoiceProperty called with an unknown property', { property = tostring(property) })
+        Kora.logging.warn(
+            'exports.unknown_voice_property',
+            'setVoiceProperty called with an unknown property',
+            { property = tostring(property) }
+        )
         return false
     end
 
@@ -190,14 +201,30 @@ end)
 exports('getVoiceProperty', function(property)
     local data = Voice.state.data
 
-    if property == 'radioVolume' then return data.radioVolume end
-    if property == 'callVolume' then return data.callVolume end
-    if property == 'micClicks' then return Config.radio.clicks end
-    if property == 'submix' then return Config.radio.submix end
-    if property == 'muffling' then return Config.muffling.enabled end
-    if property == 'talkingMode' then return Voice.state.mode() end
-    if property == 'radioChannel' then return data.radio end
-    if property == 'callChannel' then return data.call end
+    if property == 'radioVolume' then
+        return data.radioVolume
+    end
+    if property == 'callVolume' then
+        return data.callVolume
+    end
+    if property == 'micClicks' then
+        return Config.radio.clicks
+    end
+    if property == 'submix' then
+        return Config.radio.submix
+    end
+    if property == 'muffling' then
+        return Config.muffling.enabled
+    end
+    if property == 'talkingMode' then
+        return Voice.state.mode()
+    end
+    if property == 'radioChannel' then
+        return data.radio
+    end
+    if property == 'callChannel' then
+        return data.call
+    end
 
     return nil
 end)

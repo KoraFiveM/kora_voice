@@ -1,11 +1,9 @@
 -- The client's local mirror of voice state.
---
 -- Everything in here is either PRESENTATION (which mode am I on, am I holding
 -- the radio key) or a CACHE OF WHAT THE SERVER PUBLISHED (my channel, my
 -- channel's roster). Nothing in this file decides membership, and nothing in it
 -- is ever sent to another client -- the setters below are called by the
 -- state-bag handler and the roster push in client/sync.lua, never by a keypress.
---
 -- The `dirty` flag is the whole reason this is a module rather than a handful of
 -- locals: the voice-target rebuild is on a bounded tick, and it needs to know
 -- whether anything actually changed since the last one. Without it the rebuild
@@ -58,7 +56,11 @@ local function notify(what)
     for _, handler in ipairs(listeners) do
         local ok, err = pcall(handler, what, data)
         if not ok then
-            Kora.logging.error('state.listener_errored', 'A state listener errored', { what = tostring(what), error = tostring(err) })
+            Kora.logging.error(
+                'state.listener_errored',
+                'A state listener errored',
+                { what = tostring(what), error = tostring(err) }
+            )
         end
     end
 end
@@ -86,7 +88,9 @@ end
 ---@return boolean changed, integer index
 function State.setMode(index)
     local resolved = Voice.modes.resolve(index)
-    if resolved == data.mode then return false, resolved end
+    if resolved == data.mode then
+        return false, resolved
+    end
 
     data.mode = resolved
     -- Proximity affects who is in range, so the target list changes with it.
@@ -106,12 +110,16 @@ end
 ---@return boolean changed
 function State.setRadio(channel)
     local value = channel or false
-    if value == data.radio then return false end
+    if value == data.radio then
+        return false
+    end
 
     data.radio = value
     -- Leaving clears the roster locally too. Waiting for a roster push to do it
     -- would never happen: the push only reaches CURRENT members.
-    if not value then data.radioMembers = {} end
+    if not value then
+        data.radioMembers = {}
+    end
 
     State.markDirty()
     notify('radio')
@@ -122,7 +130,9 @@ end
 ---@return boolean changed
 function State.setCall(channel)
     local value = channel or false
-    if value == data.call then return false end
+    if value == data.call then
+        return false
+    end
 
     data.call = value
     if not value then
@@ -142,7 +152,9 @@ end
 ---@return boolean changed
 function State.setCallMuted(muted)
     local value = muted == true
-    if value == data.callMuted then return false end
+    if value == data.callMuted then
+        return false
+    end
 
     data.callMuted = value
     State.markDirty()
@@ -169,7 +181,9 @@ end
 ---@return boolean changed
 function State.setRadioTalking(talking)
     local value = talking == true
-    if value == data.radioTalking then return false end
+    if value == data.radioTalking then
+        return false
+    end
 
     data.radioTalking = value
     notify('radioTalking')
@@ -180,7 +194,9 @@ end
 ---@return boolean changed
 function State.setMegaphone(active)
     local value = active == true
-    if value == data.megaphone then return false end
+    if value == data.megaphone then
+        return false
+    end
 
     data.megaphone = value
     -- The megaphone overrides the talk range, so the in-range set changes.
@@ -198,9 +214,15 @@ function State.setVolume(which, volume)
     -- pma-voice call sites pass 0-100 as often as 0.0-1.0. Anything above 1 is
     -- read as a percentage rather than clamped to 1.0, because clamping would
     -- turn "setRadioVolume(50)" into full volume -- the opposite of the intent.
-    if n > 1.0 then n = n / 100.0 end
-    if n < 0.0 then n = 0.0 end
-    if n > 1.0 then n = 1.0 end
+    if n > 1.0 then
+        n = n / 100.0
+    end
+    if n < 0.0 then
+        n = 0.0
+    end
+    if n > 1.0 then
+        n = 1.0
+    end
 
     data[which == 'call' and 'callVolume' or 'radioVolume'] = n
     State.markDirty()

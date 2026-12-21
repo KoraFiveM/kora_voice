@@ -1,18 +1,18 @@
 -- pma-voice compatibility, client side.
---
 -- The `__cfx_export_pma-voice_<name>` handlers are what make an untouched
 -- `exports['pma-voice']:setTalkingMode(2)` call site resolve to this resource:
 -- Cfx resolves an export by whichever resource registered that event, which is
 -- a different mechanism from `provide` and from a `@pma-voice/...` file
 -- include. See resources/[compat]/README.md for the full table of the three.
---
 -- Registered in the CLIENT realm, for the client half of pma-voice's surface
 -- only. The server half is in server/compat.lua; an export registered in the
 -- wrong realm is not found, with no error to trace.
 
 Voice = Voice or {}
 
-if not Config.compat.pmaVoice then return end
+if not Config.compat.pmaVoice then
+    return
+end
 
 local surface = {
     setVoiceProperty = function(property, value)
@@ -21,8 +21,12 @@ local surface = {
     getVoiceProperty = function(property)
         return exports.kora_voice:getVoiceProperty(property)
     end,
-    setRadioVolume = function(volume) return Voice.state.setVolume('radio', volume) end,
-    setCallVolume = function(volume) return Voice.state.setVolume('call', volume) end,
+    setRadioVolume = function(volume)
+        return Voice.state.setVolume('radio', volume)
+    end,
+    setCallVolume = function(volume)
+        return Voice.state.setVolume('call', volume)
+    end,
     setTalkingMode = Voice.proximity.set,
 
     -- Requests, not assertions -- the same as kora_voice's own client exports.
@@ -41,8 +45,12 @@ local surface = {
         return exports.kora_voice:removePlayerFromCall()
     end,
 
-    getRadioChannel = function() return Voice.state.data.radio end,
-    getCallChannel = function() return Voice.state.data.call end,
+    getRadioChannel = function()
+        return Voice.state.data.radio
+    end,
+    getCallChannel = function()
+        return Voice.state.data.call
+    end,
 }
 
 for name, fn in pairs(surface) do

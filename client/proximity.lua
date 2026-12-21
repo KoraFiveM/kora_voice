@@ -1,13 +1,10 @@
 -- Proximity: turning a mode index into an actual audible range.
---
 -- Four natives are set, not one, and each is guarded by a type check. FiveM has
 -- accumulated several generations of "how far can this player be heard" and
 -- which ones a given build honours varies:
---
 --   MumbleSetAudioInputDistance  / MumbleSetAudioOutputDistance -- current
 --   MumbleSetTalkerProximity                                    -- Mumble-era
 --   NetworkSetTalkerProximity                                   -- GTA-era
---
 -- Setting all of them costs four native calls on a keypress and makes the
 -- resource behave the same on every build. Guarding each one means a build
 -- missing one of them degrades to "the others still apply", not to an error
@@ -22,7 +19,9 @@ local Prox = Voice.proximity
 ---@param native function|nil
 ---@param range number
 local function apply(native, range)
-    if type(native) ~= 'function' then return end
+    if type(native) ~= 'function' then
+        return
+    end
     pcall(native, range)
 end
 

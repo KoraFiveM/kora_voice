@@ -1,5 +1,4 @@
 -- The `radio` inventory item, client half.
---
 -- The server tells this client to open the frequency dialog. The answer is sent
 -- back as a REQUEST through the same exports every other caller uses. This file
 -- never decides membership: the server decides, and the answer arrives as a
@@ -14,7 +13,9 @@ end
 ---@return integer|nil whole number, or nil when the input is not one
 local function parseFrequency(value)
     local n = tonumber(value)
-    if not n or n ~= math.floor(n) then return nil end
+    if not n or n ~= math.floor(n) then
+        return nil
+    end
     return math.floor(n)
 end
 
@@ -41,17 +42,23 @@ local function openFrequencyDialog()
     }, Kora.lang('title.radio'))
 
     -- Cancelled (or the dialog timed out): change nothing.
-    if not result or not result.values then return end
+    if not result or not result.values then
+        return
+    end
 
     local raw = result.values.channel
-    if raw == nil or raw == '' then return leaveFrequency() end
+    if raw == nil or raw == '' then
+        return leaveFrequency()
+    end
 
     local channel = parseFrequency(raw)
     if channel == nil then
         return notify(Kora.lang('error.whole_frequency'), 'error')
     end
 
-    if channel == 0 then return leaveFrequency() end
+    if channel == 0 then
+        return leaveFrequency()
+    end
 
     if channel < Config.radio.minChannel or channel > Config.radio.maxChannel then
         return notify(Kora.lang('error.frequency_range', Config.radio.minChannel, Config.radio.maxChannel), 'error')
@@ -70,7 +77,9 @@ local function openFrequencyDialog()
 end
 
 RegisterNetEvent('kora_voice:client:openRadio', function()
-    if dialogOpen then return end
+    if dialogOpen then
+        return
+    end
     dialogOpen = true
 
     CreateThread(function()

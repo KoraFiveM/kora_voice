@@ -1,10 +1,8 @@
 -- Audio submixes: the radio effect and the megaphone effect.
---
 -- A submix is a processing chain Mumble can route one SPEAKER through. That
 -- per-speaker routing is what makes the radio sound right: the officer talking
 -- over the air is band-limited, while the civilian standing next to you at the
 -- same moment is not. A global effect could not do this.
---
 -- PARAMETER NAMES ARE HASHED WITH GetHashKey, NOT WITH BACKTICK LITERALS. A
 -- CFX backtick hash literal is not valid Lua 5.4, so any file containing one
 -- cannot be loaded by the plain-Lua smoke tests -- and a test file that
@@ -25,7 +23,9 @@ Sub.ids = ids
 ---@param name string
 ---@return integer|nil
 local function hash(name)
-    if type(joaat) == 'function' then return joaat(name) end
+    if type(joaat) == 'function' then
+        return joaat(name)
+    end
     return nil
 end
 
@@ -34,16 +34,24 @@ end
 ---@return integer|nil
 local function create(kind)
     local spec = Config.submix[kind]
-    if not spec then return nil end
+    if not spec then
+        return nil
+    end
 
-    if type(CreateAudioSubmix) ~= 'function' then return nil end
+    if type(CreateAudioSubmix) ~= 'function' then
+        return nil
+    end
 
     local id = CreateAudioSubmix(spec.name)
     -- CreateAudioSubmix returns -1 when the pool is full. Carrying on would
     -- apply every effect parameter to submix -1 and then route speakers into
     -- it, which silences them -- a far worse failure than no effect at all.
     if not id or id < 0 then
-        Kora.logging.warn('submix.create_failed', 'Could not create an audio submix; audio will be unprocessed', { kind = tostring(kind) })
+        Kora.logging.warn(
+            'submix.create_failed',
+            'Could not create an audio submix; audio will be unprocessed',
+            { kind = tostring(kind) }
+        )
         return nil
     end
 
@@ -62,7 +70,9 @@ local function create(kind)
     if type(SetAudioSubmixEffectParamFloat) == 'function' then
         for name, value in pairs(spec.params or {}) do
             local param = hash(name)
-            if param then SetAudioSubmixEffectParamFloat(id, slot, param, value + 0.0) end
+            if param then
+                SetAudioSubmixEffectParamFloat(id, slot, param, value + 0.0)
+            end
         end
     end
 
@@ -79,8 +89,12 @@ end
 ---Creates both submixes if they do not exist yet. Idempotent.
 ---@return integer|nil radio, integer|nil megaphone
 function Sub.ensure()
-    if ids.radio == nil then ids.radio = create('radio') or false end
-    if ids.megaphone == nil then ids.megaphone = create('megaphone') or false end
+    if ids.radio == nil then
+        ids.radio = create('radio') or false
+    end
+    if ids.megaphone == nil then
+        ids.megaphone = create('megaphone') or false
+    end
 
     return ids.radio or nil, ids.megaphone or nil
 end
@@ -93,8 +107,12 @@ function Sub.applyTo(serverId, kind)
     Sub.ensure()
 
     local id = ids[kind]
-    if not id then return false end
-    if type(MumbleSetSubmixForServerId) ~= 'function' then return false end
+    if not id then
+        return false
+    end
+    if type(MumbleSetSubmixForServerId) ~= 'function' then
+        return false
+    end
 
     MumbleSetSubmixForServerId(serverId, id)
     return true
@@ -110,7 +128,9 @@ end
 ---@param serverId integer
 ---@return boolean cleared
 function Sub.clearFor(serverId)
-    if type(MumbleSetSubmixForServerId) ~= 'function' then return false end
+    if type(MumbleSetSubmixForServerId) ~= 'function' then
+        return false
+    end
 
     MumbleSetSubmixForServerId(serverId, -1)
     return true
